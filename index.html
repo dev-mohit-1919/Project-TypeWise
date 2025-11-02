@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="./logo.png">
+    <link rel="stylesheet" href="./src/styles/main.css"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TypeWise</title>
+    <link rel="stylesheet" href="/src/styles/main.css"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="dark-theme">
+    <header>
+      <div class="header-container">
+        <div class="logo">
+          <div>
+            <img src="./logo.png" alt="Logo" class="logo-image" />
+          </div>
+          <h1>TypeWise</h1>
+        </div>
+        <div class="header-buttons">
+          <button id="theme-toggle" aria-label="Toggle theme">
+            <span class="icon">☀️</span>
+          </button>
+          <button id="settings-toggle" aria-label="Open settings">
+            <span class="icon">⚙️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="test-container">
+        <div class="test-info">
+
+          <div class="test-options-container">
+            <div class="test-options">
+              <div class="option-group">
+                <span class="option-label"><b>Time:</b></span>
+                <div class="option-buttons">
+                  <button class="option-button" data-time="15">15</button>
+                  <button class="option-button active" data-time="30">30</button>
+                  <button class="option-button" data-time="60">60</button>
+                </div>
+              </div>
+              <span class="divider"></span>
+              <div class="option-group">
+                <span class="option-label"><b>Mode: </b></span>
+                <div class="option-buttons">
+                  <button class="option-button active" data-type="words">Words</button>
+                  <button class="option-button" data-type="punctuation">Punctuation</button>
+                  <button class="option-button" data-type="numbers">Numbers</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="test-metrics">
+            <div class="metric">
+              <span class="metric-label">wpm</span>
+              <span id="wpm" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">acc</span>
+              <span id="accuracy" class="metric-value">0%</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">time</span>
+              <span id="time" class="metric-value">0s</span>
+            </div>
+          </div>
+          
+        </div>
+
+        <div class="typing-area">
+          <div id="words-display" class="words-display"></div>
+          <!-- <div id="caret" class="caret"></div> -->
+           <!-- ajskajs  -->
+          <div id="caret" class="caret line visible"></div>
+          <input id="typing-input" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        </div>
+
+        <div class="restart-area">
+          <button id="restart-button" class="restart-button">
+            <b>Restart test</b>
+          </button>
+        </div>
+      </div>
+
+      <div id="results" class="results-container hidden">
+        <h2><b>Test Results</b></h2>
+        <div class="results-summary">
+          <div class="result-metric">
+            <span class="result-label">WPM</span>
+            <span id="result-wpm" class="result-value">0</span>
+          </div>
+          <div class="result-metric">
+            <span class="result-label">Accuracy</span>
+            <span id="result-accuracy" class="result-value">0%</span>
+          </div>
+          <div class="result-metric">
+            <span class="result-label">Characters</span>
+            <span id="result-characters" class="result-value">0/0</span>
+          </div>
+          <div class="result-metric">
+            <span class="result-label">Time</span>
+            <span id="result-time" class="result-value">0s</span>
+          </div>
+        </div>
+        <div class="results-details">
+          <h3>History</h3>
+          <div id="history-chart" class="history-chart"></div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+        <button id="new-test-button" class="new-test-button">
+          <b>New test</b>
+        </button>
+      </div>
+    </main>
+
+    <div id="settings-modal" class="settings-modal hidden">
+      <div class="settings-content">
+        <div class="settings-header">
+          <h2>Settings</h2>
+          <button id="close-settings" aria-label="Close settings">✕</button>
+        </div>
+        <div class="settings-sections">
+          <div class="settings-section">
+            <h3>Appearance</h3>
+            <div class="setting-group">
+              <label for="theme-select">Theme</label>
+              <select id="theme-select">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="caret-style">Caret Style</label>
+              <select id="caret-style">
+                <option value="line">Line</option>
+                <option value="block">Block</option>
+                <option value="underline">Underline</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>Behavior</h3>
+            <div class="setting-group">
+              <label for="difficulty">Difficulty</label>
+              <select id="difficulty">
+                <option value="normal">Normal</option>
+                <option value="expert">Expert</option>
+                <option value="master">Master</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="show-live-wpm">Show Live WPM</label>
+              <input type="checkbox" id="show-live-wpm" checked />
+            </div>
+            <div class="setting-group">
+              <label for="show-live-accuracy">Show Live Accuracy</label>
+              <input type="checkbox" id="show-live-accuracy" checked />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-content">
+        <br>
+        <ul class="social_icon">
+          <li><a href="https://github.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i></a></li>
+          <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin"></i></a></li>
+          <li><a href="https://twitter.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a></li>
+          <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a></li>
+          <li><a href="https://youtube.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a></li>
+          <li><a href="https://facebook.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook"></i></a></li>
+        </ul>
+        <p class="copyright">copyright© 2861 - All Rights Reserved</p>
+      </div>
+    </footer>
+
+  <script type="module" src="./main.js"></script>
+  <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
