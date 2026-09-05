@@ -11,7 +11,7 @@ TypeWise is a responsive, browser-based typing practice web application built wi
 
 ## Demo
 
-🔗 View Live Demo - https://dev-mohit-tanwar.github.io/Project-TypeWise/ 
+🔗 [View Live Demo](https://dev-mohit-tanwar.github.io/Project-TypeWise/)
 
 Open `index.html` in a browser to run the app locally, or deploy the project to any static hosting service (GitHub Pages, Netlify, Vercel).
 
