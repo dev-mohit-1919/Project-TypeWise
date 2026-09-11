@@ -1,82 +1,181 @@
 # TypeWise
 
-TypeWise is a lightweight browser typing practice app. It gives users timed
-exercises, live WPM and accuracy feedback, configurable typing modes, and a
-local history of completed tests.
+TypeWise is a browser-based typing practice application built with plain HTML,
+CSS, and JavaScript. It helps users improve typing speed and accuracy through
+short timed exercises, immediate feedback, and a simple history of completed
+tests.
+
+The project has no framework, package manager, or build step. It is intentionally
+small and uses native JavaScript modules so the code is easy to read and deploy
+as a static website.
+
+## Live Demo
+
+[Open the TypeWise live demo](https://dev-mohit-tanwar.github.io/Project-TypeWise/)
 
 ## Features
 
-- 15, 30, and 60 second typing tests
-- Words, punctuation, and numbers practice modes
-- Live WPM, accuracy, remaining time, and caret feedback
-- Dark and light themes
-- Line, block, and underline caret styles
-- Live-metric visibility preferences
-- Test history and a simple WPM chart stored in the browser
-- Responsive, dependency-free frontend with no build step
+### Typing practice
+
+- Choose a 15, 30, or 60 second test.
+- Practice common words, punctuation, or numbers.
+- Type the current word and press **Space** to submit it.
+- Use **Backspace** at the beginning of a word to return to the previous word
+  and correct it.
+- See the active caret and correct or incorrect character styling while typing.
+
+### Feedback and history
+
+- Live words per minute (WPM), accuracy, and remaining time.
+- Final WPM, accuracy, character counts, and test duration.
+- Recent results saved locally in the browser.
+- A small WPM history chart generated from completed tests.
+
+### Personalization
+
+- Dark and light themes.
+- Line, block, or underline caret styles.
+- Independent toggles for live WPM and live accuracy.
+- Responsive layout for desktop, tablet, and phone screens.
 
 ## Run Locally
 
-🔗 [View Live Demo](https://dev-mohit-tanwar.github.io/Project-TypeWise/)
+Because TypeWise uses ES modules, open it through a local HTTP server instead
+of opening `index.html` directly with a `file://` URL. Browser security rules
+can block module imports when a page is opened directly from the filesystem.
 
-The app uses JavaScript modules, so serve the project over HTTP rather than
-opening the HTML file directly:
+From the project root, run:
 
 ```bash
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000> in a browser. Any static file server can be used
-instead.
+Then open <http://localhost:8000>.
+
+You can use another static server if Python is not installed. For example,
+the VS Code Live Server extension also works.
+
+## How The App Works
+
+1. `index.html` provides the page structure, controls, typing area, results
+   view, settings dialog, and the `src/app.js` module entry point.
+2. `src/app.js` waits until the document is ready, then initializes the theme,
+   settings, and typing-test features.
+3. The typing-test feature creates a 100-word prompt from the selected mode.
+4. The hidden input receives keyboard input while the visible word display is
+   updated with feedback and caret positioning.
+5. When Space submits a word, the test records correct and incorrect
+   characters, updates the current position, and refreshes the metrics.
+6. When the timer expires or the prompt ends, the result is saved and the
+   results screen displays the latest history.
 
 ## Project Structure
 
 ```text
 .
-├── index.html                 # Application markup and module entry point
+├── index.html                 # Page markup and application entry reference
 ├── assets/
-│   └── logo.png               # Browser and application logo
+│   └── logo.png               # Browser favicon and application logo
 ├── src/
 │   ├── app.js                 # Application bootstrap and startup order
 │   ├── data/
-│   │   └── word-bank.js       # Word sources and random prompt generation
+│   │   └── word-bank.js       # Word, punctuation, and number prompt sources
 │   ├── features/
 │   │   ├── settings.js        # Settings dialog and preference bindings
 │   │   ├── theme.js           # Theme toggle and theme persistence
-│   │   └── typing-test.js     # Test lifecycle, input, metrics, and results
+│   │   └── typing-test.js     # Test state, input, timer, metrics, and results
 │   ├── services/
 │   │   ├── statistics.js      # WPM and accuracy calculations
-│   │   └── storage.js         # localStorage access for settings and history
+│   │   └── storage.js         # Safe localStorage access
 │   └── styles/
-│       └── main.css           # Application styles and responsive rules
+│       └── main.css           # Theme, layout, component, and responsive styles
 └── README.md
 ```
 
-## Architecture
+## Module Responsibilities
 
-`index.html` owns the DOM structure. `src/app.js` is the only startup entry
-point and initializes the theme, settings, and typing test after the document
-is ready. Feature modules communicate through the DOM and the small storage
-API; there is no framework or bundler.
+### `src/features/typing-test.js`
 
-The typing test owns the current exercise state and delegates calculations to
-`statistics.js`, prompt generation to `word-bank.js`, and persistence to
-`storage.js`. Preferences are saved as `setting_<name>` keys and test results
-are kept in the `typewise_history` localStorage entry.
+Owns the active test state: the generated words, current word, typed input,
+timer, caret, character counters, result screen, and history rendering. It
+delegates word generation, calculations, and persistence instead of placing
+those responsibilities in the UI markup.
 
-## Development Notes
+### `src/data/word-bank.js`
 
-- Keep browser-facing paths relative so the app works from static hosting and
-   from a local server subdirectory.
-- Add new word sources in `src/data/word-bank.js` and expose them through
-   the existing test mode buttons.
-- Keep calculation logic free of DOM access so it remains easy to test.
-- Use the existing CSS variables and theme selectors when adding UI.
+Contains the vocabulary for each practice mode. The regular vocabulary is
+combined from common, extended, and advanced words. Punctuation and number
+entries are added to that shared base pool for their respective modes. The
+generator samples randomly and returns the requested number of entries.
+
+### `src/services/statistics.js`
+
+Contains DOM-independent calculations for WPM and accuracy. Keeping these
+functions separate makes the formulas easier to review and test.
+
+### `src/services/storage.js`
+
+Centralizes browser storage. Test results use the `typewise_history` key, while
+preferences use keys in the form `setting_<name>`. Invalid saved JSON falls
+back to safe defaults instead of preventing the app from starting.
+
+### `src/features/settings.js` and `src/features/theme.js`
+
+Connect the settings dialog and theme toggle to the DOM, apply changes
+immediately, and persist the selected preferences through the storage service.
+
+## Stored Data
+
+TypeWise does not use a server or account system. Data stays in the browser's
+local storage:
+
+- `typewise_history`: completed test results, limited to the most recent 100.
+- `setting_theme`: selected dark or light theme.
+- `setting_caretStyle`: selected caret style.
+- `setting_showLiveWpm`: live WPM visibility preference.
+- `setting_showLiveAccuracy`: live accuracy visibility preference.
+
+Clearing the browser's site data will clear these preferences and test results.
+
+## Extending The Project
+
+### Add more words
+
+Add entries to the appropriate source array in
+`src/data/word-bank.js`. Keep entries as strings and avoid duplicates where
+possible; the shared base pool is deduplicated before prompts are generated.
+
+### Add a new test mode
+
+1. Add a new mode button in `index.html` with a unique `data-type` value.
+2. Add a matching source or selection branch in `getRandomWords()`.
+3. Confirm the mode still returns enough entries for a full test.
+4. Test both desktop and mobile layouts.
+
+### Add a setting
+
+Add the control to the settings modal, load its default in `settings.js`, save
+changes through `storage.js`, and apply the behavior where it is consumed. A
+setting should affect a real feature; avoid adding controls that only store a
+value without changing the application.
+
+## Development Checklist
+
+Before submitting a change:
+
+1. Serve the project locally with `python -m http.server 8000`.
+2. Test a normal, punctuation, and numbers exercise.
+3. Check Space submission and Backspace correction.
+4. Check both themes and the settings dialog.
+5. Test a narrow phone viewport for clipped content or horizontal scrolling.
+6. Run `node --check` on changed JavaScript files.
+7. Review `git diff` and make sure no unrelated files changed.
 
 ## Contributing
 
-Bug reports, issues, and pull requests are welcome. Please describe the user
-behavior that changed and include reproduction steps for bug fixes.
+Bug reports, issues, and pull requests are welcome. Include the browser,
+viewport, reproduction steps, and expected behavior when reporting a bug.
+For feature changes, explain the user workflow that the change supports.
 
 ## License
 

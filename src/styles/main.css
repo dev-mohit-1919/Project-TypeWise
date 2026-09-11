@@ -37,6 +37,8 @@
   /* Other */
   --border-radius: 0.25rem;
   --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --content-width: 1000px;
+  --page-gutter: clamp(0.75rem, 3vw, 2rem);
 }
 
 /* Base styles */
@@ -49,6 +51,8 @@
 body {
   font-family: var(--font-family);
   line-height: 1.5;
+  min-width: 320px;
+  overflow-x: hidden;
   transition: background var(--transition-normal), color var(--transition-normal);
 }
 
@@ -65,7 +69,8 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-2);
+  width: min(100%, 1200px);
+  padding: var(--space-2) var(--page-gutter);
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -76,9 +81,9 @@ main {
   align-items: center;
   min-height: calc(100vh - 160px);
   width: 100%;
-  max-width: 1000px;
+  max-width: var(--content-width);
   margin: 0 auto;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--page-gutter);
 }
 
 footer {
@@ -214,7 +219,8 @@ body.light-theme {
   align-items: center;
   justify-content: center;
   background-color: #2b2d31;
-  height: 50px;
+  min-height: 50px;
+  width: 100%;
   gap: 5px;
   padding: 5px 10px;
   border-radius: 5px;
@@ -262,6 +268,7 @@ body.light-theme {
 
 .option-button {
   font-size: var(--font-size-small);
+  min-height: 36px;
   padding: 0.25rem 0.5rem;
   border-radius: var(--border-radius);
   transition: all var(--transition-fast);
@@ -566,7 +573,7 @@ body.light-theme {
 }
 
 .settings-content {
-  width: 90%;
+  width: min(90%, 600px);
   max-width: 600px;
   border-radius: var(--border-radius);
   transition: all var(--transition-normal);
@@ -685,40 +692,6 @@ body.light-theme {
   outline: none;
 }
 
-footer .social_icon{
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 10px 0;
-    flex-wrap: wrap;
-}
-
-.dark-theme footer .social_icon li a {
-  font-size: 1em;
-  color: var(--primary); /* Use a darker color for light backgrounds */
-  margin: 0 10px;
-  display: inline-block;
-  transition: 0.5s;
-}
-
-footer .social_icon li{
-    list-style: none;
-}
-
-.light-theme footer .social_icon li a{
-  font-size: 1em;
-  color: var(--primary-dark);
-  margin: 0 10px;
-  display: inline-block;
-  transition: 0.5s;
-}
-
-footer .social_icon li a:hover
-{
-    transform: translateY(-10px);
-}
-
 .copyright {
   text-align: center;
 }
@@ -730,19 +703,107 @@ footer .social_icon li a:hover
 
 /* Responsive */
 @media (max-width: 768px) {
+  .header-container {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .logo {
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .logo img {
+    height: 44px;
+  }
+
+  .dark-theme .logo h1,
+  .light-theme .logo h1 {
+    font-size: var(--font-size-medium);
+  }
+
+  .header-buttons {
+    flex-shrink: 0;
+  }
+
+  .header-buttons button {
+    width: 36px;
+    height: 36px;
+  }
+
   .test-metrics {
     flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: 0;
+  }
+
+  .test-options-container {
+    height: auto !important;
+    min-height: 0;
+    padding: var(--space-2);
   }
 
   .test-options {
     flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .option-group {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .option-buttons {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+
+  .option-button {
+    flex: 1;
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .test-options .divider {
+    width: 100%;
+    height: 1px;
   }
 
   .words-display {
     font-size: var(--font-size-base);
-    height: 120px;
+    height: 140px;
+  }
+
+  .typing-area {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .results-container {
+    padding: var(--space-2);
+  }
+
+  .result-metric {
+    flex: 1 1 calc(50% - var(--space-2));
+    min-width: 0;
+  }
+
+  .history-item {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.5rem;
+  }
+
+  .history-item div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .settings-content {
+    width: calc(100% - 1.5rem);
+    max-height: calc(100vh - 1.5rem);
   }
 
   .setting-group {
