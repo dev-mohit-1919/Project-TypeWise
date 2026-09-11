@@ -1,4 +1,4 @@
-// Word bank containing 200 common English words
+// Prompt sources are kept separate so each practice mode can be composed below.
 const commonWords = [
   "the", "be", "to", "of", "and", "a", "in", "that", "have", "I",
   "it", "for", "not", "on", "with", "he", "as", "you", "do", "at",
@@ -51,7 +51,7 @@ const numberWords = [
   "10x", "2x", "3x", "4x", "5x", "100x", "1000x", "0x", "1x", "20x"
 ];
 
-// Get a random set of words for the typing test
+/** Return a random prompt made from the selected practice mode. */
 function getRandomWords(count = 50, type = 'words') {
   let wordSource;
   

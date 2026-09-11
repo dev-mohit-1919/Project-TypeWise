@@ -2,12 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="./logo.png">
-    <link rel="stylesheet" href="./src/styles/main.css"/>
-
+    <link rel="icon" href="./assets/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TypeWise</title>
-    <link rel="stylesheet" href="/src/styles/main.css"/>
+    <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
@@ -17,9 +15,7 @@
     <header>
       <div class="header-container">
         <div class="logo">
-          <div>
-            <img src="./logo.png" alt="Logo" class="logo-image" />
-          </div>
+          <img src="./assets/logo.png" alt="Logo" />
           <h1>TypeWise</h1>
         </div>
         <div class="header-buttons">
@@ -78,8 +74,6 @@
 
         <div class="typing-area">
           <div id="words-display" class="words-display"></div>
-          <!-- <div id="caret" class="caret"></div> -->
-           <!-- ajskajs  -->
           <div id="caret" class="caret line visible"></div>
           <input id="typing-input" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </div>
@@ -150,14 +144,6 @@
           <div class="settings-section">
             <h3>Behavior</h3>
             <div class="setting-group">
-              <label for="difficulty">Difficulty</label>
-              <select id="difficulty">
-                <option value="normal">Normal</option>
-                <option value="expert">Expert</option>
-                <option value="master">Master</option>
-              </select>
-            </div>
-            <div class="setting-group">
               <label for="show-live-wpm">Show Live WPM</label>
               <input type="checkbox" id="show-live-wpm" checked />
             </div>
@@ -172,7 +158,6 @@
 
     <footer>
       <div class="footer-content">
-        <br>
         <ul class="social_icon">
           <li><a href="https://github.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i></a></li>
           <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin"></i></a></li>
@@ -185,7 +170,6 @@
       </div>
     </footer>
 
-  <script type="module" src="./main.js"></script>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/app.js"></script>
   </body>
 </html>

@@ -1,4 +1,6 @@
-import { getSetting, saveSetting } from './storage.js';
+import { getSetting, saveSetting } from '../services/storage.js';
+
+/** Connect the settings dialog and persist each user preference. */
 
 function setupSettings() {
   // DOM elements
@@ -8,7 +10,6 @@ function setupSettings() {
   
   const themeSelect = document.getElementById('theme-select');
   const caretStyle = document.getElementById('caret-style');
-  const difficulty = document.getElementById('difficulty');
   const showLiveWpm = document.getElementById('show-live-wpm');
   const showLiveAccuracy = document.getElementById('show-live-accuracy');
   
@@ -48,21 +49,20 @@ function setupSettings() {
     applyCaretStyle(style);
   });
   
-  difficulty.addEventListener('change', () => {
-    saveSetting('difficulty', difficulty.value);
-  });
-  
-  document.getElementById('show-live-wpm').addEventListener('change', (e) => {
+  showLiveWpm.addEventListener('change', (e) => {
     const isChecked = e.target.checked;
+    saveSetting('showLiveWpm', isChecked);
     toggleMetricVisibility('wpm', isChecked);
   });
 
-  document.getElementById('show-live-accuracy').addEventListener('change', (e) => {
+  showLiveAccuracy.addEventListener('change', (e) => {
     const isChecked = e.target.checked;
+    saveSetting('showLiveAccuracy', isChecked);
     toggleMetricVisibility('accuracy', isChecked);
   });
 }
 
+/** Restore saved preferences and apply them to the current document. */
 function loadSettings() {
   // Load theme
   const theme = getSetting('theme', 'dark');
@@ -73,10 +73,6 @@ function loadSettings() {
   const caretStyle = getSetting('caretStyle', 'line');
   document.getElementById('caret-style').value = caretStyle;
   applyCaretStyle(caretStyle);
-  
-  // Load difficulty
-  const difficulty = getSetting('difficulty', 'normal');
-  document.getElementById('difficulty').value = difficulty;
   
   // Load metric visibility settings
   const showLiveWpm = getSetting('showLiveWpm', true);

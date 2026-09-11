@@ -1,4 +1,4 @@
-// Constants
+// Keep storage keys in one place so persistence changes do not leak into UI modules.
 const STORAGE_KEY = 'typewise_history';
 const MAX_HISTORY_ITEMS = 100;
 
@@ -30,14 +30,15 @@ function saveResult(result) {
  */
 function getHistory() {
   const historyJson = localStorage.getItem(STORAGE_KEY);
-  return historyJson ? JSON.parse(historyJson) : [];
-}
 
-/**
- * Clear all test history from localStorage
- */
-function clearHistory() {
-  localStorage.removeItem(STORAGE_KEY);
+  if (!historyJson) return [];
+
+  try {
+    const history = JSON.parse(historyJson);
+    return Array.isArray(history) ? history : [];
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -49,7 +50,14 @@ function clearHistory() {
  */
 function getSetting(key, defaultValue) {
   const value = localStorage.getItem(`setting_${key}`);
-  return value !== null ? JSON.parse(value) : defaultValue;
+
+  if (value === null) return defaultValue;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return defaultValue;
+  }
 }
 
 /**
@@ -62,4 +70,4 @@ function saveSetting(key, value) {
   localStorage.setItem(`setting_${key}`, JSON.stringify(value));
 }
 
-export { saveResult, getHistory, clearHistory, getSetting, saveSetting };
+export { saveResult, getHistory, getSetting, saveSetting };

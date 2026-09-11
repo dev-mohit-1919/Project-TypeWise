@@ -1,4 +1,4 @@
-import { getSetting, saveSetting } from './storage.js';
+import { getSetting, saveSetting } from '../services/storage.js';
 
 function setupTheme() {
   const themeToggle = document.getElementById('theme-toggle');

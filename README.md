@@ -1,66 +1,84 @@
-# Project TypeWise
+# TypeWise
 
-TypeWise is a responsive, browser-based typing practice web application built with HTML, CSS, and JavaScript. It helps users improve typing speed and accuracy through short practice exercises, real-time feedback, and a clean, accessible interface suitable for learners of all ages.
+TypeWise is a lightweight browser typing practice app. It gives users timed
+exercises, live WPM and accuracy feedback, configurable typing modes, and a
+local history of completed tests.
 
 ## Features
 
-- Typing practice exercises with timed and untimed modes
-- Real-time accuracy and WPM (words per minute) feedback
-- Responsive layout for desktop and mobile
-- Lightweight, dependency-free frontend (no build step required)
+- 15, 30, and 60 second typing tests
+- Words, punctuation, and numbers practice modes
+- Live WPM, accuracy, remaining time, and caret feedback
+- Dark and light themes
+- Line, block, and underline caret styles
+- Live-metric visibility preferences
+- Test history and a simple WPM chart stored in the browser
+- Responsive, dependency-free frontend with no build step
 
-## Demo
+## Run Locally
 
 🔗 [View Live Demo](https://dev-mohit-tanwar.github.io/Project-TypeWise/)
 
-Open `index.html` in a browser to run the app locally, or deploy the project to any static hosting service (GitHub Pages, Netlify, Vercel).
+The app uses JavaScript modules, so serve the project over HTTP rather than
+opening the HTML file directly:
 
-## Tech Stack
+```bash
+python -m http.server 8000
+```
 
-- JavaScript (53.2%)
-- CSS (31.2%)
-- HTML (15.6%)
+Open <http://localhost:8000> in a browser. Any static file server can be used
+instead.
 
-## Installation
+## Project Structure
 
-1. Clone the repository:
+```text
+.
+├── index.html                 # Application markup and module entry point
+├── assets/
+│   └── logo.png               # Browser and application logo
+├── src/
+│   ├── app.js                 # Application bootstrap and startup order
+│   ├── data/
+│   │   └── word-bank.js       # Word sources and random prompt generation
+│   ├── features/
+│   │   ├── settings.js        # Settings dialog and preference bindings
+│   │   ├── theme.js           # Theme toggle and theme persistence
+│   │   └── typing-test.js     # Test lifecycle, input, metrics, and results
+│   ├── services/
+│   │   ├── statistics.js      # WPM and accuracy calculations
+│   │   └── storage.js         # localStorage access for settings and history
+│   └── styles/
+│       └── main.css           # Application styles and responsive rules
+└── README.md
+```
 
-   ```bash
-   git clone https://github.com/dev-mohit-1919/Project-TypeWise.git
-   cd Project-TypeWise
-   ```
+## Architecture
 
-2. Open `index.html` in your browser, or use a static server to serve the files:
+`index.html` owns the DOM structure. `src/app.js` is the only startup entry
+point and initializes the theme, settings, and typing test after the document
+is ready. Feature modules communicate through the DOM and the small storage
+API; there is no framework or bundler.
 
-   ```bash
-   # Using Python 3
-   python -m http.server 8000
-   # then open http://localhost:8000
-   ```
+The typing test owns the current exercise state and delegates calculations to
+`statistics.js`, prompt generation to `word-bank.js`, and persistence to
+`storage.js`. Preferences are saved as `setting_<name>` keys and test results
+are kept in the `typewise_history` localStorage entry.
 
-## Usage
+## Development Notes
 
-- Choose a practice mode (timed or untimed) if available.
-- Start typing the prompt shown on screen.
-- Review your accuracy and WPM at the end of the exercise.
-
-## Project Structure (example)
-
-- `index.html` — main HTML page
-- `css/` — stylesheets
-- `js/` — JavaScript logic and interaction
-- `assets/` — images or other static assets
-
-(If your repository uses different paths, adjust these accordingly.)
+- Keep browser-facing paths relative so the app works from static hosting and
+   from a local server subdirectory.
+- Add new word sources in `src/data/word-bank.js` and expose them through
+   the existing test mode buttons.
+- Keep calculation logic free of DOM access so it remains easy to test.
+- Use the existing CSS variables and theme selectors when adding UI.
 
 ## Contributing
 
-Contributions, issues, and feature requests are welcome. Please open an issue or submit a pull request with a clear description of changes.
+Bug reports, issues, and pull requests are welcome. Please describe the user
+behavior that changed and include reproduction steps for bug fixes.
 
 ## License
 
-This project is open source — add a license file (for example, MIT) if you want to specify terms.
-
-## Contact
-
-Created by dev-mohit-1919. For questions or help, open an issue in this repository.
+No license has been declared yet. Add a license file before distributing the
+project under specific reuse terms.

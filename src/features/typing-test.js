@@ -1,9 +1,10 @@
-import { getRandomWords } from './wordBank.js';
-import { calculateWPM, calculateAccuracy } from './statistics.js';
-import { saveResult, getHistory } from './storage.js';
+import { getRandomWords } from '../data/word-bank.js';
+import { calculateWPM, calculateAccuracy } from '../services/statistics.js';
+import { saveResult, getHistory } from '../services/storage.js';
 
 let words = [];
 let currentWordArray = [];
+let completedWords = [];
 let currentWordIndex = 0;
 let currentLetterIndex = 0;
 let startTime = null;
@@ -96,6 +97,7 @@ function initTest() {
   // Reset variables
   currentWordIndex = 0;
   currentLetterIndex = 0;
+  completedWords = [];
   startTime = null;
   testActive = false;
   elapsedTime = 0;
@@ -128,9 +130,9 @@ function initTest() {
 }
 
 function updateWordDisplay() {
-  // Clear the display
-  // console.log('Updating word display',words);
+  // Clear the display before rendering the current prompt state.
   wordsDisplay.innerHTML = '';
+  typingInput.maxLength = words[currentWordIndex]?.length ?? 0;
   
   // Create elements for each word and letter
   words.forEach((word, wordIndex) => {
@@ -138,8 +140,8 @@ function updateWordDisplay() {
     const wordElement = document.createElement('div');
     wordElement.className = 'word';
     wordElement.dataset.index = wordIndex;
-    if(wordIndex < currentWordIndex) {console.log(wordElement);
-      wordElement.style.color = "red";
+    if (wordIndex < currentWordIndex) {
+      wordElement.style.color = 'red';
     }
 
     if( currentWordArray.includes(wordIndex)) {
@@ -178,7 +180,7 @@ function updateCaret() {
   if (currentLetterIndex <= words[currentWordIndex].length) {
     let targetElement;
     
-    if (currentLetterIndex === words[currentWordIndex].length) {
+    if (currentLetterIndex >= words[currentWordIndex].length) {
       // Position after the last letter
       targetElement = currentWord.querySelector(`.letter[data-index="${words[currentWordIndex].length - 1}"]`);
       if (targetElement) {
@@ -193,7 +195,6 @@ function updateCaret() {
         const rect = targetElement.getBoundingClientRect();
         caretLeft = rect.left - wordsDisplay.getBoundingClientRect().left + 12;
         caretTop = rect.top - wordsDisplay.getBoundingClientRect().top + 22;
-        // caretTop = rect.top - wordsDisplay.getBoundingClientRect().top;Ks
       }
     }
     
@@ -210,16 +211,19 @@ function handleKeyDown(e) {
   if (!testActive && e.key !== 'Tab') {
     startTest();
   }
+
+  if (e.key === 'Backspace' && typingInput.value === '' && currentWordIndex > 0) {
+    e.preventDefault();
+    restorePreviousWord();
+    return;
+  }
   
   // Handle space key
   if (e.key === ' ') {
     e.preventDefault(); // Prevent page scrolling
     
-    // Only process space if we're at the end of the current word
-    if (currentLetterIndex === words[currentWordIndex].length) {
-      const typedWord = typingInput.value;
-      processWord(typedWord);
-    }
+    // Space submits the current word, including incomplete or incorrect input.
+    processWord(typingInput.value);
   }
 }
 
@@ -230,9 +234,6 @@ function handleInput(e) {
   
   // Update current letter index
   currentLetterIndex = inputValue.length;
-  
-console.log(currentWordIndex)
-
   // Update the display
   updateWordDisplay();
   updateLetterClasses(inputValue);
@@ -242,7 +243,9 @@ console.log(currentWordIndex)
 
 function processWord(typedWord) {
   // Update character statistics
-  updateCharStats(typedWord, words[currentWordIndex]);
+  const correctWord = words[currentWordIndex];
+  updateCharStats(typedWord, correctWord);
+  completedWords.push({ typedWord, correctWord });
   
   // Move to next word
   currentWordIndex++;
@@ -282,7 +285,6 @@ function updateLetterClasses(inputValue) {
 
     if (i === inputValue.length) {
       letter.classList.add('current');
-      // console.log("word complete");
     } else if (i < inputValue.length) {
       if (inputValue[i] === currentWordText[i]) {
         letter.classList.add('correct');
@@ -295,26 +297,41 @@ function updateLetterClasses(inputValue) {
   }
 
   if (inputValue == currentWordText) {
-    console.log("word complete detected",currentWordArray);
     currentWordArray.push(currentWordIndex);
   }
 }
 
-function updateCharStats(typedWord, correctWord) {
+function updateCharStats(typedWord, correctWord, direction = 1) {
   for (let i = 0; i < Math.max(typedWord.length, correctWord.length); i++) {
-    totalChars++;
+    totalChars += direction;
     
     if (i < typedWord.length && i < correctWord.length) {
       if (typedWord[i] === correctWord[i]) {
-        correctChars++;
+        correctChars += direction;
       } else {
-        incorrectChars++;
+        incorrectChars += direction;
       }
     } else {
       // Extra or missing characters
-      incorrectChars++;
+      incorrectChars += direction;
     }
   }
+}
+
+function restorePreviousWord() {
+  const completedWord = completedWords.pop();
+  if (!completedWord) return;
+
+  updateCharStats(completedWord.typedWord, completedWord.correctWord, -1);
+  currentWordIndex--;
+  currentLetterIndex = completedWord.typedWord.length;
+  currentWordArray = currentWordArray.filter(index => index !== currentWordIndex);
+  typingInput.value = completedWord.typedWord;
+
+  updateWordDisplay();
+  updateLetterClasses(completedWord.typedWord);
+  updateCaret();
+  updateMetrics();
 }
 
 function startTest() {
@@ -350,7 +367,7 @@ function updateMetrics() {
   const elapsedTimeMinutes = (currentTime - startTime) / 60000; // Convert to minutes
   
   // Calculate WPM
-  const wpm = calculateWPM(correctChars, incorrectChars, elapsedTimeMinutes);
+  const wpm = calculateWPM(correctChars, elapsedTimeMinutes);
   wpmElement.textContent = Math.round(wpm);
   
   // Calculate accuracy
@@ -367,10 +384,15 @@ function endTest() {
     timerInterval = null;
   }
   
+  // Capture completion time even when the test ends between timer ticks.
+  if (startTime) {
+    elapsedTime = Math.floor((Date.now() - startTime.getTime()) / 1000);
+  }
+
   // Calculate final metrics
   const finalTime = Math.min(elapsedTime, testTime);
   const finalTimeMinutes = finalTime / 60;
-  const finalWPM = calculateWPM(correctChars, incorrectChars, finalTimeMinutes);
+  const finalWPM = calculateWPM(correctChars, finalTimeMinutes);
   const finalAccuracy = calculateAccuracy(correctChars, incorrectChars);
   
   // Save the result
@@ -421,12 +443,18 @@ function displayHistory() {
   history.slice(0, 10).forEach((item, index) => {
     const historyItem = document.createElement('div');
     historyItem.className = 'history-item';
-    historyItem.innerHTML = `
-      <div>#${index + 1}</div>
-      <div>${Math.round(item.wpm)} WPM</div>
-      <div>${Math.round(item.accuracy)}%</div>
-      <div>${new Date(item.date).toLocaleString()}</div>
-    `;
+
+    [
+      `#${index + 1}`,
+      `${Math.round(item.wpm)} WPM`,
+      `${Math.round(item.accuracy)}%`,
+      new Date(item.date).toLocaleString()
+    ].forEach((value) => {
+      const detail = document.createElement('div');
+      detail.textContent = value;
+      historyItem.appendChild(detail);
+    });
+
     historyList.appendChild(historyItem);
   });
   

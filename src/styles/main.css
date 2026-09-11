@@ -1,9 +1,7 @@
 :root {
   /* Color variables */
   --primary: #ffffff; /* Black for primary elements */
-  --primary-darker: #ffffff;
   --primary-lighter: #4a4a4a; /* Slightly lighter black for accents */
-  --primary-lightest: #ffffff; /* Lightest shade for highlights */
   --primary-dark : #313339; /* Darker shade for shadows */
   --darkest: #000000; /* Pure black */
 
@@ -19,7 +17,6 @@
   
   --success: #56cc6b;
   --error: #ea4f3c;
-  --warning: #5d46b9;
 
   /* Typography */
   --font-family: 'Roboto Mono', monospace;
@@ -27,21 +24,16 @@
   --font-size-base: 1rem;
   --font-size-medium: 1.25rem;
   --font-size-large: 1.5rem;
-  --font-size-xl: 2rem;
 
   /* Spacing (8px system) */
   --space-1: 0.5rem;   /* 8px */
   --space-2: 1rem;     /* 16px */
   --space-3: 1.5rem;   /* 24px */
-  --space-4: 2rem;     /* 32px */
-  --space-5: 2.5rem;   /* 40px */
   --space-6: 3rem;     /* 48px */
 
   /* Animation */
   --transition-fast: 150ms;
   --transition-normal: 250ms;
-  --transition-slow: 350ms;
-
   /* Other */
   --border-radius: 0.25rem;
   --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -106,6 +98,14 @@ body.dark-theme {
 }
 
 body.light-theme {
+  --primary: #243142;
+  --primary-lighter: #243142;
+  --primary-dark: #172231;
+  --background-light: #f4f6f8;
+  --foreground-light: #ffffff;
+  --text-light: #243142;
+  --subtle-light: #657181;
+
   background-color: var(--background-light);
   color: var(--text-light);
 }
@@ -126,7 +126,6 @@ body.light-theme {
 }
 
 .logo{
-  columns: 2;
   text-align: center;
   vertical-align: middle;
   display: flex;
@@ -167,7 +166,7 @@ body.light-theme {
 }
 
 .light-theme .header-buttons button:hover {
-  background-color: var(--background-light);
+  background-color: #e8edf3;
 }
 
 /* Test information */
@@ -232,7 +231,7 @@ body.light-theme {
 .light-theme .divider {
   width: 1px;
   height: 25px;
-  background-color: var(--background-light);
+  background-color: #cbd3dd;
 }
 
 .dark-theme .divider {
@@ -253,7 +252,7 @@ body.light-theme {
 }
 
 .light-theme .option-label {
-  color: var(--primary);
+  color: var(--text-light);
 }
 
 .option-buttons {
@@ -273,7 +272,9 @@ body.light-theme {
 }
 
 .light-theme .test-options-container{
-  background-color: #9e9e9e;
+  background-color: var(--foreground-light);
+  border: 1px solid #d7dee7;
+  box-shadow: 0 4px 14px rgba(36, 49, 66, 0.08);
 }
 
 .dark-theme .option-button {
@@ -281,16 +282,27 @@ body.light-theme {
 }
 
 .light-theme .option-button {
-  color: var(--primary);
+  color: var(--subtle-light);
 }
 
-.option-button:hover {
+.dark-theme .option-button:hover {
   background-color: rgba(255, 255, 255, 0.22);
 }
 
-.option-button.active {
+.dark-theme .option-button.active {
   color: var(--primary);
   background-color: rgba(255, 255, 255, 0.22);
+}
+
+.light-theme .option-button:hover {
+  color: var(--text-light);
+  background-color: #eef3f8;
+}
+
+.light-theme .option-button.active {
+  color: #1f5fc4;
+  background-color: #dce9fb;
+  box-shadow: inset 0 0 0 1px #c4d8f5;
 }
 
 /* Typing area */
